@@ -4,6 +4,7 @@
   "description": "Projeto Cypress",
   "main": "index.js",
   "scripts": {
+    "start": "npm run start --prefix enjoeat",
     "ci": "cypress run --headless",
     "runHeaded": "cypress run --headed --browser chrome",
     "cy:open": "cypress open"
@@ -13,6 +14,15 @@
   ],
   "author": "David Halison",
   "license": "ISC",
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": "cypress/support/step_definitions",
+    "filterSpecs": true,
+    "omitFiltered": true,
+    "cucumberJson": {
+      "enabled": true,
+      "output": "cypress/reports/cucumber.json"
+    }
+  },
   "devDependencies": {
     "@types/node": "^9.4.0",
     "codelyzer": "^6.0.2",
@@ -22,7 +32,6 @@
     "@shelex/cypress-allure-plugin": "^2.40.0",
     "cypress": "8.4",
     "cypress-audit": "^1.0.0",
-    "cypress-lighthouse": "^0.1.0",
     "cypress-xpath": "^2.0.1"
   }
 }

@@ -5,5 +5,7 @@ node_modules
 .DS_store
 
 screenshots/
+cypress/reports/
+cypress/videos/
 
 package-lock.json

@@ -1,15 +1,12 @@
-// <reference types="cypress" />
-// Given When Then And, But
+/// <reference types="cypress" />
+// Steps específicos da feature concluirPedido (Given/When/Then/And são globais)
 
-import page from '../pages/concluirPedidoPage';
-import utils from '../utils'
+import page from "../pages/concluirPedidoPage";
+import utils from "../utils";
 
-Given("que eu acesso a pagina de apresentação", () => {
-    cy.visit('/')
-    page.paginaInicial()
-})
+// "que eu acesso a pagina de apresentação" está em commonSteps.js (reutilizável)
 
-When('acessar o restaurante Bread & Bakery', () => {
+When("acessar o restaurante Bread & Bakery", () => {
     page.restauranteBreadBakery()
 })
 
