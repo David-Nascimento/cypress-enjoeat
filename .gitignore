@@ -1,11 +1,16 @@
-node_modules
+# Dependências
+node_modules/
 
-.idea
-.vscode
-.DS_store
+# IDEs / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
 
-screenshots/
-cypress/reports/
+# Artefatos gerados pelo Cypress
+cypress/screenshots/
 cypress/videos/
-
-package-lock.json
+cypress/downloads/
+cypress/reports/
+allure-results/
+allure-report/

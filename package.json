@@ -1,37 +1,35 @@
 {
-  "name": "Enjoeat",
-  "version": "1.0.1",
-  "description": "Projeto Cypress",
-  "main": "index.js",
+  "name": "cypress-enjoeat",
+  "version": "2.0.0",
+  "description": "Automação E2E da aplicação Enjoeat com Cypress + Cucumber (BDD)",
   "scripts": {
+    "setup": "npm install && cd enjoeat && npm install",
     "start": "npm run start --prefix enjoeat",
-    "ci": "cypress run --headless",
-    "runHeaded": "cypress run --headed --browser chrome",
-    "cy:open": "cypress open"
+    "cy:open": "cypress open --e2e --browser chrome",
+    "cy:run": "cypress run",
+    "cy:run:headed": "cypress run --headed --browser chrome",
+    "cy:run:smoke": "cypress run --env tags=@smoke",
+    "test": "start-server-and-test start http://localhost:3000 cy:run",
+    "test:smoke": "start-server-and-test start http://localhost:3000 cy:run:smoke",
+    "allure:gerar": "allure generate allure-results --clean -o allure-report",
+    "allure:abrir": "allure open allure-report"
   },
   "keywords": [
     "QA Analyst"
   ],
   "author": "David Halison",
   "license": "ISC",
-  "cypress-cucumber-preprocessor": {
-    "stepDefinitions": "cypress/support/step_definitions",
-    "filterSpecs": true,
-    "omitFiltered": true,
-    "cucumberJson": {
-      "enabled": true,
-      "output": "cypress/reports/cucumber.json"
-    }
-  },
   "devDependencies": {
-    "@types/node": "^9.4.0",
-    "codelyzer": "^6.0.2",
-    "cypress-cucumber-preprocessor": "^4.3.1"
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "allure-commandline": "^2.46.2",
+    "allure-cypress": "^3.15.0",
+    "cypress": "^15.21.2",
+    "cypress-on-fix": "^1.1.0",
+    "esbuild": "^0.28.2",
+    "start-server-and-test": "^3.0.13"
   },
-  "dependencies": {
-    "@shelex/cypress-allure-plugin": "^2.40.0",
-    "cypress": "8.4",
-    "cypress-audit": "^1.0.0",
-    "cypress-xpath": "^2.0.1"
+  "engines": {
+    "node": ">=22"
   }
 }

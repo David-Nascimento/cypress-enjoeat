@@ -1,17 +1,11 @@
 /// <reference types="cypress" />
-/**
- * Steps reutilizáveis entre várias features.
- * Use este arquivo para Given/When/Then genéricos (ex.: visitar URL, validar título).
- */
+// Steps reutilizáveis entre features
 
-import page from "../pages/concluirPedidoPage";
+import { Given } from '@badeball/cypress-cucumber-preprocessor'
 
-Given("que eu estou na página inicial do Enjoeat", () => {
-  cy.visit("/");
-  page.paginaInicial();
-});
+import homePage from '../pages/homePage'
 
-Given("que eu acesso a pagina de apresentação", () => {
-  cy.visit("/");
-  page.paginaInicial();
-});
+Given(/^que eu (?:acesso a pagina de apresentação|estou na página inicial do Enjoeat)$/, () => {
+  homePage.acessar()
+  homePage.validarPaginaInicial()
+})

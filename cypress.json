@@ -1,8 +1,0 @@
-{
-    "$schema": "https://raw.githubusercontent.com/cypress-io/cypress/develop/cli/schema/cypress.schema.json",
-    "testFiles": "**/*.feature",
-    "defaultCommandTimeout": 10000,
-    "experimentalStudio": true,
-    "viewportWidth": 1200,
-    "viewportHeight": 800
-}

@@ -1,13 +1,14 @@
 # Enjoeat – Automação de testes com Cypress
 
-Projeto de automação E2E para a aplicação **Enjoeat** (simulador de pedidos de restaurante), utilizando **Cypress** com **Cucumber** (BDD), **Allure** para relatórios e **cypress-xpath**.
+Projeto de automação E2E para a aplicação **Enjoeat** (simulador de pedidos de restaurante), utilizando **Cypress 15** com **Cucumber** (BDD) e **Allure** para relatórios.
 
 ---
 
 ## Pré-requisitos
 
-- **Node.js** (recomendado: LTS 18 ou superior)
-- **npm** (já incluso no Node.js)
+- **Node.js 22** ou superior
+- **npm**
+- **Java 8+** (apenas para gerar o relatório Allure)
 
 ---
 
@@ -16,52 +17,52 @@ Projeto de automação E2E para a aplicação **Enjoeat** (simulador de pedidos 
 ```
 cypress-enjoeat/
 ├── cypress/
-│   ├── config/           # Configurações por ambiente (ex.: homol.json)
-│   ├── fixtures/         # Dados estáticos (users, profile, etc.)
-│   ├── integration/      # Features Cucumber (.feature)
-│   ├── plugins/          # Plugins do Cypress
-│   ├── support/
-│   │   ├── elements/     # Seletores e elementos de tela
-│   │   ├── pages/        # Page Objects
-│   │   ├── step_definitions/  # Steps dos cenários BDD
-│   │   └── ...           # commands, utils, index
-│   └── videos/           # Gravações dos testes
-├── enjoeat/              # Aplicação sob teste (servidor + front)
-│   ├── api/              # Mock API (json-server)
-│   ├── dist/             # Build estático da aplicação
-│   └── server.js         # Servidor Express
-├── cypress.json          # Configuração global do Cypress
+│   ├── config/                  # Configuração por ambiente (homol.json, ...)
+│   ├── e2e/
+│   │   └── pedido/              # Features agrupadas por funcionalidade
+│   │       └── concluirPedido.feature
+│   ├── fixtures/
+│   │   └── restaurantes/        # Massa de dados dos cenários (breadBakery.json)
+│   └── support/
+│       ├── api/                 # Chamadas e validações de API (cy.request)
+│       ├── elements/            # Seletores, um arquivo por tela
+│       ├── pages/               # Page Objects, um por tela (home, restaurante, carrinho)
+│       ├── step_definitions/    # commonSteps, <feature>Steps e hooks
+│       ├── utils/               # Funções auxiliares (screenshot com data)
+│       ├── commands.js          # Comandos customizados
+│       └── e2e.js               # Setup global do suporte
+├── enjoeat/                     # Aplicação sob teste (Express + json-server)
+│   ├── api/db.json
+│   ├── dist/
+│   └── server.js
+├── .cypress-cucumber-preprocessorrc.json   # Configuração do Cucumber
+├── cypress.config.js            # Configuração do Cypress (plugins, ambiente)
 ├── package.json
 └── README.md
 ```
 
+> `screenshots/`, `videos/`, `downloads/`, `reports/`, `allure-results/` e `allure-report/` são gerados na execução e ficam fora do Git.
+
+### Convenções
+
+| Camada | Regra |
+|--------|-------|
+| `elements/` | Só seletores. Nada de `cy.*` aqui. |
+| `pages/` | Ações e validações de UI de **uma** tela, usando os seletores de `elements/`. |
+| `api/` | Requisições e validações de back-end. |
+| `fixtures/` | Dados esperados (nomes, textos, valores) em vez de strings fixas no código. |
+| `step_definitions/` | Apenas orquestram pages/api; sem seletores. Um arquivo `<feature>Steps.js` por feature. |
+| `e2e/<funcionalidade>/` | Uma pasta por funcionalidade do sistema. |
+
 ---
 
-## Configuração do ambiente
+## Instalação
 
-1. **Instalar dependências** (na raiz do projeto):
+```bash
+npm run setup
+```
 
-   ```bash
-   npm install
-   ```
-
-2. **Subir a aplicação Enjoeat** (necessário para rodar os testes):
-
-   Na raiz do projeto:
-
-   ```bash
-   npm run start
-   ```
-
-   Ou, dentro da pasta da aplicação:
-
-   ```bash
-   cd enjoeat
-   npm install   # apenas na primeira vez
-   npm start
-   ```
-
-   O servidor sobe por padrão em `http://localhost:3000` (confirme em `enjoeat/server.js` ou na saída do terminal).
+Instala as dependências dos testes e da aplicação `enjoeat`.
 
 ---
 
@@ -69,91 +70,90 @@ cypress-enjoeat/
 
 | Comando | Descrição |
 |--------|-----------|
-| `npm run cy:open` | Abre o **Cypress Test Runner** (modo interativo). |
-| `npm run ci` | Executa os testes em modo **headless** (sem interface). |
-| `npm run runHeaded` | Executa os testes com **Chrome visível** (headed). |
+| `npm test` | Sobe a aplicação, roda todos os testes em modo headless e derruba a aplicação ao final. |
+| `npm run test:smoke` | Igual ao anterior, só cenários `@smoke`. |
+| `npm start` | Sobe apenas a aplicação em `http://localhost:3000`. |
+| `npm run cy:open` | Abre o Cypress (modo interativo) no Chrome. Requer a aplicação no ar. |
+| `npm run cy:run` | Roda os testes headless. Requer a aplicação no ar. |
+| `npm run cy:run:headed` | Roda os testes com o Chrome visível. Requer a aplicação no ar. |
 
-**Recomendação:** deixe a aplicação rodando (`npm run start`) em um terminal e, em outro, use `npm run cy:open` para desenvolver e debugar os cenários.
+**Para desenvolver:** deixe `npm start` rodando em um terminal e use `npm run cy:open` em outro.
+
+### Ambientes
+
+O arquivo de ambiente é escolhido pela variável `ambiente` (padrão: `homol`) e lido de `cypress/config/<ambiente>.json`:
+
+```bash
+npx cypress run --env ambiente=homol,tags=@smoke
+```
 
 ---
 
 ## Cucumber (BDD)
 
-### Estrutura
+Usa o [`@badeball/cypress-cucumber-preprocessor`](https://github.com/badeball/cypress-cucumber-preprocessor), configurado em `.cypress-cucumber-preprocessorrc.json`.
 
 | Pasta / arquivo | Uso |
 |-----------------|-----|
-| `cypress/integration/*.feature` | Features em Gherkin |
-| `cypress/support/step_definitions/*.js` | Implementação dos steps (Given/When/Then) |
-| `cypress/support/step_definitions/hooks.js` | Before/After globais |
+| `cypress/e2e/<funcionalidade>/*.feature` | Features em Gherkin |
+| `cypress/support/step_definitions/*.js` | Implementação dos steps |
+| `cypress/support/step_definitions/hooks.js` | `Before` / `After` dos cenários |
 | `cypress/support/step_definitions/commonSteps.js` | Steps reutilizáveis entre features |
-| `cypress/support/pages/` | Page Objects usados nos steps |
+
+Os steps **não são globais**: importe o que usar.
+
+```js
+import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor'
+```
+
+> Não existe função `And`: um passo `And` no Gherkin é implementado com `Given`, `When` ou `Then`.
 
 ### Tags
-
-Use tags nas features para filtrar execução:
 
 ```gherkin
 @smoke @concluirPedido
 Feature: Concluir pedido
-  Scenario: ...
 ```
 
-Rodar apenas cenários com uma tag (no terminal):
-
 ```bash
-npm run ci -- --env tags=@smoke
+npx cypress run --env tags=@smoke
+npx cypress run --env "tags=@smoke and not @wip"
 ```
 
 ### Como adicionar uma nova feature
 
-1. Crie `cypress/integration/minhaFeature.feature` em Gherkin (com tags se quiser).
-2. Crie `cypress/support/step_definitions/minhaFeatureStep.js` e implemente os steps com `Given`, `When`, `Then`, `And` (globais – não é preciso importar).
-3. Reutilize Page Objects em `cypress/support/pages/` e steps comuns em `commonSteps.js`.
-4. Para hooks por tag: em `hooks.js` use `Before({ tags: '@minhaTag' }, function () { ... })`.
-
-### Relatório Cucumber JSON
-
-Com a configuração em `package.json`, o relatório é gerado em `cypress/reports/cucumber.json` (útil para Allure e outras ferramentas).
+1. Crie `cypress/e2e/<funcionalidade>/minhaFeature.feature` em Gherkin.
+2. Adicione os seletores da tela em `cypress/support/elements/` e as ações em `cypress/support/pages/`.
+3. Coloque a massa de dados em `cypress/fixtures/`.
+4. Crie `cypress/support/step_definitions/minhaFeatureSteps.js`, importando `Given/When/Then`, apenas chamando pages/api.
+5. Para hooks por tag, use `Before({ tags: '@minhaTag' }, () => { ... })` em `hooks.js`.
 
 ---
 
-## Cenários de exemplo
+## Relatórios
 
-- **concluirPedido.feature** – Acesso à página inicial, seleção do restaurante *Bread & Bakery* e conclusão de um pedido.
+| Relatório | Onde | Como |
+|-----------|------|------|
+| Cucumber HTML | `cypress/reports/cucumber-report.html` | Gerado automaticamente a cada `cypress run`. |
+| Cucumber JSON | `cypress/reports/cucumber-report.json` | Gerado automaticamente (integração com outras ferramentas). |
+| Allure | `allure-report/` | `npm run allure:gerar` e `npm run allure:abrir` (requer Java). |
+
+---
+
+## Cenários
+
+- **pedido/concluirPedido.feature** – Acesso à página inicial, seleção do restaurante *Bread & Bakery* e conclusão de um pedido.
 
 ---
 
 ## Tecnologias
 
-- **Cypress** 8.4 – Automação E2E  
-- **cypress-cucumber-preprocessor** – BDD com Cucumber  
-- **@shelex/cypress-allure-plugin** – Relatórios Allure  
-- **cypress-xpath** – Suporte a seletores XPath  
-- **cypress-audit** – Auditorias (ex.: Lighthouse)
-
----
-
-## Configuração do Cypress
-
-Principais opções em `cypress.json`:
-
-- `defaultCommandTimeout`: 10000 ms  
-- `viewportWidth` / `viewportHeight`: 1200×800  
-- `experimentalStudio`: habilitado  
-
-A **baseUrl** e variáveis por ambiente podem estar em `cypress/config/` (ex.: `homol.json`).
-
----
-
-## Problemas conhecidos
-
-### "Cypress verification timed out" no Windows
-
-Na primeira execução o Cypress pode estourar o tempo de verificação (30 s). Foi aumentado para 90 s em `node_modules/cypress/lib/tasks/verify.js` (constante `VERIFY_TEST_RUNNER_TIMEOUT_MS`). Se após um `npm install` o erro voltar, edite de novo esse valor (ex.: `90000`) ou:
-
-- Adicione a pasta do Cypress às **exceções do antivirus** (ex.: `%LOCALAPPDATA%\Cypress`).
-- Feche outros programas pesados e tente de novo.
+- **Cypress** 15 – Automação E2E
+- **@badeball/cypress-cucumber-preprocessor** – BDD com Cucumber
+- **@bahmutov/cypress-esbuild-preprocessor** + **esbuild** – Bundler dos specs
+- **allure-cypress** – Relatórios Allure
+- **cypress-on-fix** – Permite que Cucumber e Allure compartilhem eventos do Cypress
+- **start-server-and-test** – Sobe a aplicação antes dos testes
 
 ---
 
